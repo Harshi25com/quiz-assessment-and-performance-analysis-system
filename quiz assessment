@@ -1,0 +1,168 @@
+import json
+import time
+
+# -------------------------------
+# Load Questions
+# -------------------------------
+def load_questions():
+    try:
+        with open("questions.json", "r") as f:
+            return json.load(f)
+    except:
+        print("No question file found. Creating default questions...")
+        questions = [
+            {
+                "question": "What is the capital of India?",
+                "options": ["A. Mumbai", "B. Delhi", "C. Chennai", "D. Kolkata"],
+                "answer": "B",
+                "topic": "GK"
+            },
+            {
+                "question": "What is 2 + 2?",
+                "options": ["A. 3", "B. 4", "C. 5", "D. 6"],
+                "answer": "B",
+                "topic": "Math"
+            },
+            {
+                "question": "Python is a ____ language?",
+                "options": ["A. Low-level", "B. Machine", "C. High-level", "D. Assembly"],
+                "answer": "C",
+                "topic": "Programming"
+            }
+        ]
+        save_questions(questions)
+        return questions
+
+
+def save_questions(questions):
+    with open("questions.json", "w") as f:
+        json.dump(questions, f, indent=4)
+
+
+# -------------------------------
+# Quiz Attempt
+# -------------------------------
+def attempt_quiz(questions):
+    print("\n--- Quiz Started ---")
+    score = 0
+    responses = []
+
+    start_time = time.time()
+
+    for i, q in enumerate(questions):
+        print(f"\nQ{i+1}: {q['question']}")
+        for opt in q["options"]:
+            print(opt)
+
+        ans = input("Your answer: ").upper()
+
+        correct = (ans == q["answer"])
+        if correct:
+            score += 1
+
+        responses.append({
+            "question": q["question"],
+            "your_answer": ans,
+            "correct_answer": q["answer"],
+            "topic": q["topic"],
+            "is_correct": correct
+        })
+
+    end_time = time.time()
+
+    return score, responses, end_time - start_time
+
+
+# -------------------------------
+# Analytics
+# -------------------------------
+def generate_analytics(score, responses, total_time):
+    total = len(responses)
+    accuracy = (score / total) * 100
+
+    topic_stats = {}
+
+    for r in responses:
+        topic = r["topic"]
+        if topic not in topic_stats:
+            topic_stats[topic] = {"correct": 0, "total": 0}
+
+        topic_stats[topic]["total"] += 1
+        if r["is_correct"]:
+            topic_stats[topic]["correct"] += 1
+
+    print("\n--- Performance Report ---")
+    print(f"Score: {score}/{total}")
+    print(f"Accuracy: {accuracy:.2f}%")
+    print(f"Time Taken: {total_time:.2f} seconds")
+
+    print("\n--- Topic-wise Analysis ---")
+    for topic, data in topic_stats.items():
+        acc = (data["correct"] / data["total"]) * 100
+        print(f"{topic}: {acc:.2f}%")
+
+    print("\n--- Weak Areas ---")
+    for topic, data in topic_stats.items():
+        acc = (data["correct"] / data["total"]) * 100
+        if acc < 50:
+            print(f"- {topic}")
+
+
+# -------------------------------
+# Add New Question
+# -------------------------------
+def add_question(questions):
+    print("\n--- Add New Question ---")
+
+    q = input("Enter question: ")
+    options = []
+    for i in ["A", "B", "C", "D"]:
+        opt = input(f"Option {i}: ")
+        options.append(f"{i}. {opt}")
+
+    answer = input("Correct option (A/B/C/D): ").upper()
+    topic = input("Enter topic: ")
+
+    questions.append({
+        "question": q,
+        "options": options,
+        "answer": answer,
+        "topic": topic
+    })
+
+    save_questions(questions)
+    print("Question added successfully!")
+
+
+# -------------------------------
+# Main Menu
+# -------------------------------
+def main():
+    questions = load_questions()
+
+    while True:
+        print("\n===== QAPAS System =====")
+        print("1. Attempt Quiz")
+        print("2. Add Question")
+        print("3. Exit")
+
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            score, responses, total_time = attempt_quiz(questions)
+            generate_analytics(score, responses, total_time)
+
+        elif choice == "2":
+            add_question(questions)
+
+        elif choice == "3":
+            print("Exiting...")
+            break
+
+        else:
+            print("Invalid choice!")
+
+
+# Run Program
+if __name__ == "__main__":
+    main()
